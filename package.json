@@ -1,0 +1,22 @@
+{
+  "name": "helpdesk-copilot",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "npm run test --workspaces --if-present",
+    "dev:api": "npm run dev -w @helpdesk/api",
+    "dev:worker": "npm run dev -w @helpdesk/worker",
+    "dev:web": "npm run dev -w @helpdesk/web",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "private": "true",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}
