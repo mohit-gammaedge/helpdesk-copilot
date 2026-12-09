@@ -20,5 +20,73 @@ model User {
   role         Role     @default(customer)
   createdAt    DateTime @default(now()) @map("created_at")
 
+  ticketsCreated  Ticket[]        @relation("TicketCustomer")
+  ticketsAssigned Ticket[]        @relation("TicketAssignee")
+  messages        TicketMessage[]
+
   @@map("users")
+}
+
+enum TicketStatus {
+  open
+  in_progress
+  resolved
+  closed
+}
+
+enum Priority {
+  low
+  medium
+  high
+  urgent
+}
+
+enum Category {
+  billing
+  technical
+  account
+  feature_request
+  other
+}
+
+enum MessageSource {
+  human
+  ai_draft_sent
+  ai_draft_edited
+}
+
+model Ticket {
+  id         String       @id @default(uuid())
+  customerId String       @map("customer_id")
+  assigneeId String?      @map("assignee_id")
+  subject    String
+  body       String
+  status     TicketStatus @default(open)
+  priority   Priority     @default(medium)
+  category   Category?
+  createdAt  DateTime     @default(now()) @map("created_at")
+  updatedAt  DateTime     @updatedAt @map("updated_at")
+
+  customer User            @relation("TicketCustomer", fields: [customerId], references: [id])
+  assignee User?           @relation("TicketAssignee", fields: [assigneeId], references: [id])
+  messages TicketMessage[]
+
+  @@index([status, createdAt]) // agent queue
+  @@index([customerId, createdAt]) // "my tickets"
+  @@map("tickets")
+}
+
+model TicketMessage {
+  id        String        @id @default(uuid())
+  ticketId  String        @map("ticket_id")
+  authorId  String        @map("author_id")
+  body      String
+  source    MessageSource @default(human)
+  createdAt DateTime      @default(now()) @map("created_at")
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author User   @relation(fields: [authorId], references: [id])
+
+  @@index([ticketId, createdAt]) // ek ticket ke messages time order mein
+  @@map("ticket_messages")
 }
