@@ -26,7 +26,12 @@ export const TriageSchema = z.object({
 
 export type Triage = z.infer<typeof TriageSchema>;
 
+// export const SignupSchema = z.object({
+//   email: z.string().trim().toLowerCase().email(),
+//   password: z.string().min(8).max(72), // bcrypt 72 bytes tak hi padhta hai
+// });
 export const SignupSchema = z.object({
+  name: z.string().trim().min(2).max(60),
   email: z.string().trim().toLowerCase().email(),
   password: z.string().min(8).max(72), // bcrypt 72 bytes tak hi padhta hai
 });

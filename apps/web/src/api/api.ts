@@ -8,7 +8,7 @@ import {
 // import type { RootState } from '../store';
 import type { RootState } from '../store';
 import { logout, setTokens } from '../store/authSlice';
-import type { AuthResponse, Message, Tokens, TicketDetail, TicketFilters, TicketSummary } from '../types';
+import type { AuthResponse, Message, Tokens, TicketDetail,TicketStats, TicketFilters, TicketSummary } from '../types';
 
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: '/api/v1',
@@ -53,7 +53,11 @@ export const ticketsApi = createApi({
     login: b.mutation<AuthResponse, { email: string; password: string }>({
       query: (body) => ({ url: '/auth/login', method: 'POST', body }),
     }),
-    signup: b.mutation<AuthResponse, { email: string; password: string }>({
+    // signup: b.mutation<AuthResponse, { email: string; password: string }>({
+    //   query: (body) => ({ url: '/auth/signup', method: 'POST', body }),
+    // }),
+
+    signup: b.mutation<AuthResponse, { name: string; email: string; password: string }>({
       query: (body) => ({ url: '/auth/signup', method: 'POST', body }),
     }),
 
@@ -67,6 +71,12 @@ export const ticketsApi = createApi({
     getTicket: b.query<TicketDetail, string>({
       query: (id) => `/tickets/${id}`,
       providesTags: (_r, _e, id) => [{ type: 'Ticket', id }],
+    }),
+
+    ticketStats: b.query<TicketStats, void>({
+      query: () => '/tickets/stats',
+      // Ticket banne ya status badalne par ye apne aap refresh hoga
+      providesTags: [{ type: 'Ticket', id: 'LIST' }],
     }),
 
     createTicket: b.mutation<TicketSummary, { subject: string; body: string }>({
@@ -95,4 +105,5 @@ export const {
   useCreateTicketMutation,
   useUpdateTicketMutation,
   useAddMessageMutation,
+  useTicketStatsQuery
 } = ticketsApi;

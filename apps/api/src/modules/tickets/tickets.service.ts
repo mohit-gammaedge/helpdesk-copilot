@@ -49,7 +49,7 @@ export async function listTickets(actor: Actor, q: ListTicketsQuery) {
       priority: true,
       category: true,
       createdAt: true,
-      customer: { select: { id: true, email: true } }, // ek hi query mein join, N+1 nahi
+      customer: { select: { id: true, name: true, email: true } }, // ek hi query mein join, N+1 nahi
     },
   });
 
@@ -78,10 +78,10 @@ const loadTicket = (id: string) =>
   prisma.ticket.findUnique({
     where: { id },
     include: {
-      customer: { select: { id: true, email: true } },
+      customer: { select: { id: true, name: true, email: true } },
       messages: {
         orderBy: { createdAt: 'asc' },
-        include: { author: { select: { id: true, email: true, role: true } } },
+        include: { author: { select: { id: true, name: true, email: true, role: true } } },
       },
     },
   });
@@ -118,7 +118,7 @@ export async function addMessage(actor: Actor, ticketId: string, input: CreateMe
 //   });
   const message = await prisma.ticketMessage.create({
     data: { ticketId, authorId: actor.id, body: input.body, source: 'human' },
-    include: { author: { select: { id: true, email: true, role: true } } },
+    include: { author: { select: { id: true, name: true, email: true, role: true } } },
   });
   await cacheDel(ticketKey(ticketId));
   return message;
@@ -140,4 +140,15 @@ export async function updateTicket(id: string, input: UpdateTicketInput) {
   const updated = await prisma.ticket.update({ where: { id }, data: input });
   await cacheDel(ticketKey(id));
   return updated;
+}
+
+export async function ticketStats(actor: Actor) {
+  const rows = await prisma.ticket.groupBy({
+    by: ['status'],
+    where: isStaff(actor.role) ? {} : { customerId: actor.id },
+    _count: { _all: true },
+  });
+  const counts = { open: 0, in_progress: 0, resolved: 0, closed: 0 };
+  for (const r of rows) counts[r.status] = r._count._all;
+  return { ...counts, total: counts.open + counts.in_progress + counts.resolved + counts.closed };
 }
