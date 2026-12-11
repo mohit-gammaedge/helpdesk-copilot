@@ -1,0 +1,38 @@
+import { redis } from './redis.js';
+
+const CACHE_TIMEOUT_MS = 300;
+
+// Redis down ho toh API hang na kare: timeout ke baad DB se kaam chalao
+function withTimeout<T>(p: Promise<T>): Promise<T> {
+  return Promise.race([
+    p,
+    new Promise<T>((_, reject) => setTimeout(() => reject(new Error('cache timeout')), CACHE_TIMEOUT_MS)),
+  ]);
+}
+
+export async function cacheGet<T>(key: string): Promise<T | null> {
+  try {
+    const raw = await withTimeout(redis.get(key));
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null; // cache fail = miss, request fail nahi hogi
+  }
+}
+
+export async function cacheSet(key: string, value: unknown, ttlSeconds: number) {
+  try {
+    await withTimeout(redis.set(key, JSON.stringify(value), 'EX', ttlSeconds));
+  } catch {
+    /* cache optional hai */
+  }
+}
+
+export async function cacheDel(key: string) {
+  try {
+    await withTimeout(redis.del(key));
+  } catch {
+    /* TTL se expire ho jayega */
+  }
+}
+
+export const ticketKey = (id: string) => `ticket:${id}`;
