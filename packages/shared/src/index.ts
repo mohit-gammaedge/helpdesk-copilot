@@ -1,5 +1,10 @@
 import { z } from 'zod';
 
+export const SentimentSchema = z.enum(['positive', 'neutral', 'negative']);
+export const TriageStatusSchema = z.enum(['pending', 'done', 'triage_failed']);
+export type TriageStatus = z.infer<typeof TriageStatusSchema>;
+
+
 export const RoleSchema = z.enum(['customer', 'agent', 'admin']);
 
 export const TicketStatusSchema = z.enum(['open', 'in_progress', 'resolved', 'closed']);
@@ -17,10 +22,17 @@ export type TicketStatus = z.infer<typeof TicketStatusSchema>;
 //   summary: z.string().max(300),
 // });
 
+// export const TriageSchema = z.object({
+//   category: CategorySchema,
+//   priority: PrioritySchema,
+//   sentiment: z.enum(['positive', 'neutral', 'negative']),
+//   summary: z.string().max(300),
+// });
+
 export const TriageSchema = z.object({
   category: CategorySchema,
   priority: PrioritySchema,
-  sentiment: z.enum(['positive', 'neutral', 'negative']),
+  sentiment: SentimentSchema,
   summary: z.string().max(300),
 });
 
