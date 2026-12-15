@@ -1,5 +1,12 @@
 import { z } from 'zod';
 
+export const TRIAGE_QUEUE = 'triage-ticket';
+export const EMBED_QUEUE = 'embed-article'; // Day 8 mein use hoga
+
+export const TriageJobSchema = z.object({ ticketId: z.string().min(1) });
+export type TriageJob = z.infer<typeof TriageJobSchema>;
+
+
 export const SentimentSchema = z.enum(['positive', 'neutral', 'negative']);
 export const TriageStatusSchema = z.enum(['pending', 'done', 'triage_failed']);
 export type TriageStatus = z.infer<typeof TriageStatusSchema>;
@@ -88,3 +95,27 @@ export const CreateMessageSchema = z.object({
   body: z.string().trim().min(1).max(5000),
 });
 export type CreateMessageInput = z.infer<typeof CreateMessageSchema>;
+
+
+// api aur worker dono ek hi job options use karte hain
+export const TRIAGE_JOB_OPTIONS = {
+  attempts: 3,
+  backoff: { type: 'exponential', delay: 5000 },
+  removeOnComplete: { count: 1000 },
+  removeOnFail: { count: 5000 }, // failed jobs dikhte rahein aur dobara chal sakein
+} as const;
+
+// API ke ticket cache ki key: worker ko bhi yahi delete karni hai
+export const cacheKeys = {
+  ticket: (id: string) => `ticket:${id}`,
+};
+
+export function redisConnectionFromUrl(url: string) {
+  const u = new URL(url);
+  return {
+    host: u.hostname,
+    port: Number(u.port || 6379),
+    username: u.username ? decodeURIComponent(u.username) : undefined,
+    password: u.password ? decodeURIComponent(u.password) : undefined,
+  };
+}

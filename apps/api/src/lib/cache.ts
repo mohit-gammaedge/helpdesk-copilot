@@ -1,5 +1,9 @@
 import { redis } from './redis.js';
 
+import { cacheKeys } from '@helpdesk/shared';
+
+// export const ticketKey = cacheKeys.ticket;
+
 const CACHE_TIMEOUT_MS = 300;
 
 // Redis down ho toh API hang na kare: timeout ke baad DB se kaam chalao
@@ -35,4 +39,5 @@ export async function cacheDel(key: string) {
   }
 }
 
-export const ticketKey = (id: string) => `ticket:${id}`;
+// export const ticketKey = (id: string) => `ticket:${id}`;
+export const ticketKey = cacheKeys.ticket;

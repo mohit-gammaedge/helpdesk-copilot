@@ -8,6 +8,7 @@ import type {
 import { prisma } from '../../lib/prisma.js';
 import { AppError, conflict, forbidden, notFound } from '../../lib/errors.js';
 import { cacheDel, cacheGet, cacheSet, ticketKey } from '../../lib/cache.js';
+import { enqueueTriage } from '../../lib/queues.js';
 
 const TICKET_CACHE_TTL = 60; // seconds
 
@@ -22,10 +23,25 @@ function assertCanAccess(actor: Actor, ticket: { customerId: string }) {
   }
 }
 
+// export async function createTicket(actor: Actor, input: CreateTicketInput) {
+//   return prisma.ticket.create({
+//     data: { customerId: actor.id, subject: input.subject, body: input.body },
+//   });
+// }
+
 export async function createTicket(actor: Actor, input: CreateTicketInput) {
-  return prisma.ticket.create({
+  const ticket = await prisma.ticket.create({
     data: { customerId: actor.id, subject: input.subject, body: input.body },
   });
+
+  // Triage request ke andar nahi chalta: sirf job queue mein daalte hain
+  try {
+    await enqueueTriage(ticket.id);
+  } catch (err) {
+    // Redis down ho toh bhi customer ka ticket save rehna chahiye; triage_status 'pending' rahega
+    console.error('[triage] enqueue failed for', ticket.id, (err as Error).message);
+  }
+  return ticket;
 }
 
 export async function listTickets(actor: Actor, q: ListTicketsQuery) {
