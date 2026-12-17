@@ -8,6 +8,8 @@
  *
  * 🟢 You can import this file directly.
  */
+export type * from './models/KbArticle'
+export type * from './models/KbChunk'
 export type * from './models/User'
 export type * from './models/Ticket'
 export type * from './models/TicketMessage'

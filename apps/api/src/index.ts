@@ -37,6 +37,7 @@ import { redis } from './lib/redis.js';
 import { errorHandler } from './middlewares/error-handler.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { ticketsRouter } from './modules/tickets/tickets.routes.js';
+import { kbRouter } from './modules/kb/kb.routes.js';
 
 const app = express();
 app.use(express.json());
@@ -54,8 +55,15 @@ app.get('/api/v1/health', async (_req, res) => {
 
 app.use('/api/v1/auth', authRouter);
 
-app.use(errorHandler); // hamesha sabse last mein
+app.use('/api/v1/tickets', ticketsRouter);
+app.use('/api/v1/kb', kbRouter);
 
 app.use('/api/v1/tickets', ticketsRouter);   // <-- yeh line
 
 app.listen(env.PORT, () => console.log(`API on :${env.PORT}`));
+
+app.use(errorHandler); // hamesha sabse last mein
+
+// app.use('/api/v1/tickets', ticketsRouter);   // <-- yeh line
+
+// app.listen(env.PORT, () => console.log(`API on :${env.PORT}`));

@@ -119,3 +119,15 @@ export function redisConnectionFromUrl(url: string) {
     password: u.password ? decodeURIComponent(u.password) : undefined,
   };
 }
+
+// ---------- Knowledge base ----------
+export const KbArticleInputSchema = z.object({
+  title: z.string().trim().min(3).max(200),
+  content: z.string().trim().min(20).max(50000),
+});
+export type KbArticleInput = z.infer<typeof KbArticleInputSchema>;
+
+export const EmbedJobSchema = z.object({ articleId: z.string().min(1) });
+export type EmbedJob = z.infer<typeof EmbedJobSchema>;
+
+export const EMBED_JOB_OPTIONS = { ...TRIAGE_JOB_OPTIONS } as const; // 3 attempts, 5s/10s backoff

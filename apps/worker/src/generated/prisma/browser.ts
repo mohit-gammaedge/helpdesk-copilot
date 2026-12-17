@@ -18,6 +18,16 @@ export { Prisma }
 export * as $Enums from './enums'
 export * from './enums';
 /**
+ * Model KbArticle
+ * 
+ */
+export type KbArticle = Prisma.KbArticleModel
+/**
+ * Model KbChunk
+ * 
+ */
+export type KbChunk = Prisma.KbChunkModel
+/**
  * Model User
  * 
  */

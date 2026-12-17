@@ -51,6 +51,8 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
+  KbArticle: 'KbArticle',
+  KbChunk: 'KbChunk',
   User: 'User',
   Ticket: 'Ticket',
   TicketMessage: 'TicketMessage',
@@ -71,6 +73,29 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 } as const)
 
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
+
+
+export const KbArticleScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  content: 'content',
+  embedStatus: 'embedStatus',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type KbArticleScalarFieldEnum = (typeof KbArticleScalarFieldEnum)[keyof typeof KbArticleScalarFieldEnum]
+
+
+export const KbChunkScalarFieldEnum = {
+  id: 'id',
+  articleId: 'articleId',
+  chunkIndex: 'chunkIndex',
+  content: 'content',
+  createdAt: 'createdAt'
+} as const
+
+export type KbChunkScalarFieldEnum = (typeof KbChunkScalarFieldEnum)[keyof typeof KbChunkScalarFieldEnum]
 
 
 export const UserScalarFieldEnum = {

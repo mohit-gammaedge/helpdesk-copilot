@@ -397,6 +397,8 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 
 export const ModelName = {
+  KbArticle: 'KbArticle',
+  KbChunk: 'KbChunk',
   User: 'User',
   Ticket: 'Ticket',
   TicketMessage: 'TicketMessage',
@@ -416,10 +418,142 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "ticket" | "ticketMessage" | "aiRun"
+    modelProps: "kbArticle" | "kbChunk" | "user" | "ticket" | "ticketMessage" | "aiRun"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
+    KbArticle: {
+      payload: Prisma.$KbArticlePayload<ExtArgs>
+      fields: Prisma.KbArticleFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.KbArticleFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KbArticlePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.KbArticleFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KbArticlePayload>
+        }
+        findFirst: {
+          args: Prisma.KbArticleFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KbArticlePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.KbArticleFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KbArticlePayload>
+        }
+        findMany: {
+          args: Prisma.KbArticleFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KbArticlePayload>[]
+        }
+        create: {
+          args: Prisma.KbArticleCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KbArticlePayload>
+        }
+        createMany: {
+          args: Prisma.KbArticleCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.KbArticleCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KbArticlePayload>[]
+        }
+        delete: {
+          args: Prisma.KbArticleDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KbArticlePayload>
+        }
+        update: {
+          args: Prisma.KbArticleUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KbArticlePayload>
+        }
+        deleteMany: {
+          args: Prisma.KbArticleDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.KbArticleUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.KbArticleUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KbArticlePayload>[]
+        }
+        upsert: {
+          args: Prisma.KbArticleUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KbArticlePayload>
+        }
+        aggregate: {
+          args: Prisma.KbArticleAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateKbArticle>
+        }
+        groupBy: {
+          args: Prisma.KbArticleGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.KbArticleGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.KbArticleCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.KbArticleCountAggregateOutputType> | number
+        }
+      }
+    }
+    KbChunk: {
+      payload: Prisma.$KbChunkPayload<ExtArgs>
+      fields: Prisma.KbChunkFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.KbChunkFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KbChunkPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.KbChunkFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KbChunkPayload>
+        }
+        findFirst: {
+          args: Prisma.KbChunkFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KbChunkPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.KbChunkFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KbChunkPayload>
+        }
+        findMany: {
+          args: Prisma.KbChunkFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KbChunkPayload>[]
+        }
+        delete: {
+          args: Prisma.KbChunkDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KbChunkPayload>
+        }
+        update: {
+          args: Prisma.KbChunkUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KbChunkPayload>
+        }
+        deleteMany: {
+          args: Prisma.KbChunkDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.KbChunkUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.KbChunkUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KbChunkPayload>[]
+        }
+        aggregate: {
+          args: Prisma.KbChunkAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateKbChunk>
+        }
+        groupBy: {
+          args: Prisma.KbChunkGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.KbChunkGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.KbChunkCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.KbChunkCountAggregateOutputType> | number
+        }
+      }
+    }
     User: {
       payload: Prisma.$UserPayload<ExtArgs>
       fields: Prisma.UserFieldRefs
@@ -755,6 +889,29 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
 
 
+export const KbArticleScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  content: 'content',
+  embedStatus: 'embedStatus',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type KbArticleScalarFieldEnum = (typeof KbArticleScalarFieldEnum)[keyof typeof KbArticleScalarFieldEnum]
+
+
+export const KbChunkScalarFieldEnum = {
+  id: 'id',
+  articleId: 'articleId',
+  chunkIndex: 'chunkIndex',
+  content: 'content',
+  createdAt: 'createdAt'
+} as const
+
+export type KbChunkScalarFieldEnum = (typeof KbChunkScalarFieldEnum)[keyof typeof KbChunkScalarFieldEnum]
+
+
 export const UserScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -863,16 +1020,16 @@ export type ListStringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMod
 
 
 /**
- * Reference to a field of type 'Role'
+ * Reference to a field of type 'EmbedStatus'
  */
-export type EnumRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Role'>
+export type EnumEmbedStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EmbedStatus'>
     
 
 
 /**
- * Reference to a field of type 'Role[]'
+ * Reference to a field of type 'EmbedStatus[]'
  */
-export type ListEnumRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Role[]'>
+export type ListEnumEmbedStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EmbedStatus[]'>
     
 
 
@@ -887,6 +1044,34 @@ export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
  * Reference to a field of type 'DateTime[]'
  */
 export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Int'
+ */
+export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+    
+
+
+/**
+ * Reference to a field of type 'Int[]'
+ */
+export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Role'
+ */
+export type EnumRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Role'>
+    
+
+
+/**
+ * Reference to a field of type 'Role[]'
+ */
+export type ListEnumRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Role[]'>
     
 
 
@@ -985,20 +1170,6 @@ export type EnumAiRunKindFieldRefInput<$PrismaModel> = FieldRefInputType<$Prisma
  * Reference to a field of type 'AiRunKind[]'
  */
 export type ListEnumAiRunKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AiRunKind[]'>
-    
-
-
-/**
- * Reference to a field of type 'Int'
- */
-export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
-    
-
-
-/**
- * Reference to a field of type 'Int[]'
- */
-export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
     
 
 
@@ -1187,6 +1358,8 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
  */
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
+  kbArticle?: Prisma.KbArticleOmit
+  kbChunk?: Prisma.KbChunkOmit
   user?: Prisma.UserOmit
   ticket?: Prisma.TicketOmit
   ticketMessage?: Prisma.TicketMessageOmit

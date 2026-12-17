@@ -18,6 +18,15 @@ export const Role = {
 export type Role = (typeof Role)[keyof typeof Role]
 
 
+export const EmbedStatus = {
+  pending: 'pending',
+  ready: 'ready',
+  failed: 'failed'
+} as const
+
+export type EmbedStatus = (typeof EmbedStatus)[keyof typeof EmbedStatus]
+
+
 export const TicketStatus = {
   open: 'open',
   in_progress: 'in_progress',
