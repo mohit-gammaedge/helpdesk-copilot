@@ -40,3 +40,14 @@ export async function enqueueEmbed(articleId: string) {
   // Har save par naya jobId: article baar-baar edit hota hai, purana completed job same id ko block kar deta
   await embedQueue.add('embed-article', { articleId }, { jobId: `embed-${articleId}-${Date.now()}` });
 }
+
+// Failed/atke hue triage ko dobara queue karna. Purana job Redis mein ho toh add() ignore ho jata hai, isliye pehle hatao
+export async function requeueTriage(ticketId: string) {
+  const jobId = `triage-${ticketId}`;
+  try {
+    await (await triageQueue.getJob(jobId))?.remove();
+  } catch {
+    /* job abhi active hai: chhod do */
+  }
+  await triageQueue.add('triage-ticket', { ticketId }, { jobId });
+}

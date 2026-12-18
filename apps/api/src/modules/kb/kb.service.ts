@@ -2,6 +2,7 @@ import type { KbArticleInput } from '@helpdesk/shared';
 import { notFound } from '../../lib/errors.js';
 import { prisma } from '../../lib/prisma.js';
 import { enqueueEmbed } from '../../lib/queues.js';
+import { bumpKbVersion } from '../../lib/cache.js';
 
 // Redis down ho toh bhi article save rehna chahiye; embed_status 'pending' rahega aur admin re-embed kar sakta hai
 async function tryEnqueue(id: string) {
@@ -43,9 +44,15 @@ export async function updateArticle(id: string, input: KbArticleInput) {
   return article;
 }
 
+// export async function deleteArticle(id: string) {
+//   await getArticle(id);
+//   await prisma.kbArticle.delete({ where: { id } }); // onDelete: Cascade se chunks bhi hat jaate hain
+// }
+
 export async function deleteArticle(id: string) {
   await getArticle(id);
   await prisma.kbArticle.delete({ where: { id } }); // onDelete: Cascade se chunks bhi hat jaate hain
+  await bumpKbVersion();
 }
 
 // Failed ya atke hue embedding ko dobara chalane ke liye

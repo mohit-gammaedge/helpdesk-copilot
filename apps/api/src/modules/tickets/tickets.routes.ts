@@ -58,3 +58,8 @@ ticketsRouter.post('/:id/messages', validateBody(CreateMessageSchema), async (re
   const { id } = req.params as { id: string };
   res.status(201).json(await tickets.addMessage(req.user!, id, req.body));
 });
+
+ticketsRouter.post('/:id/retriage', requireRole('agent', 'admin'), async (req, res) => {
+  const { id } = req.params as { id: string };
+  res.status(202).json(await tickets.retriageTicket(id));
+});

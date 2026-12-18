@@ -29,7 +29,8 @@ export const menu: MenuSection[] = [
   {
     title: 'Support',
     items: [
-      { label: 'Knowledge Base', to: '/knowledge-base', icon: BookOpen, roles: staff, badge: 'Soon' },
+      // { label: 'Knowledge Base', to: '/knowledge-base', icon: BookOpen, roles: staff, badge: 'Soon' },
+            { label: 'Knowledge Base', to: '/knowledge-base', icon: BookOpen, roles: staff },
       { label: 'Analytics', to: '/analytics', icon: Activity, roles: ['admin'], badge: 'Soon' },
     ],
   },

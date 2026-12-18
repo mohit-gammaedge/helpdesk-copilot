@@ -12,6 +12,14 @@ const colors: Record<string, string> = {
   customer: 'bg-gray-100 text-gray-700 ring-gray-500/20',
   agent: 'bg-brand-50 text-brand-600 ring-brand-500/20',
   admin: 'bg-purple-50 text-purple-700 ring-purple-600/20',
+
+  positive: 'bg-green-50 text-green-700 ring-green-600/20',
+  neutral: 'bg-gray-100 text-gray-600 ring-gray-500/20',
+  negative: 'bg-red-50 text-red-700 ring-red-600/20',
+
+  pending: 'bg-amber-50 text-amber-700 ring-amber-600/20',
+  ready: 'bg-green-50 text-green-700 ring-green-600/20',
+  failed: 'bg-red-50 text-red-700 ring-red-600/20',
 };
 
 export function Badge({ value }: { value: string }) {

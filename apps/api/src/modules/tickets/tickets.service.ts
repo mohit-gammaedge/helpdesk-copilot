@@ -8,7 +8,9 @@ import type {
 import { prisma } from '../../lib/prisma.js';
 import { AppError, conflict, forbidden, notFound } from '../../lib/errors.js';
 import { cacheDel, cacheGet, cacheSet, ticketKey } from '../../lib/cache.js';
-import { enqueueTriage } from '../../lib/queues.js';
+// import { enqueueTriage } from '../../lib/queues.js';
+
+import { enqueueTriage, requeueTriage } from '../../lib/queues.js';
 
 const TICKET_CACHE_TTL = 60; // seconds
 
@@ -64,6 +66,8 @@ export async function listTickets(actor: Actor, q: ListTicketsQuery) {
       status: true,
       priority: true,
       category: true,
+      aiCategory: true,
+      triageStatus: true,
       createdAt: true,
       customer: { select: { id: true, name: true, email: true } }, // ek hi query mein join, N+1 nahi
     },
@@ -167,4 +171,21 @@ export async function ticketStats(actor: Actor) {
   const counts = { open: 0, in_progress: 0, resolved: 0, closed: 0 };
   for (const r of rows) counts[r.status] = r._count._all;
   return { ...counts, total: counts.open + counts.in_progress + counts.resolved + counts.closed };
+}
+
+export async function retriageTicket(id: string) {
+  const ticket = await prisma.ticket.findUnique({ where: { id }, select: { id: true, triageStatus: true } });
+  if (!ticket) throw notFound('Ticket not found');
+  if (ticket.triageStatus === 'done') throw conflict('Ticket is already triaged');
+
+  await prisma.ticket.update({ where: { id }, data: { triageStatus: 'pending' } });
+  await cacheDel(ticketKey(id)); // UI ko turant 'pending' dikhe
+
+  try {
+    await requeueTriage(id);
+  } catch (e) {
+    // Redis down: status 'pending' rahega, backfill script baad mein utha legi
+    console.error('[triage] requeue failed for', id, (e as Error).message);
+  }
+  return { id, triageStatus: 'pending' as const };
 }

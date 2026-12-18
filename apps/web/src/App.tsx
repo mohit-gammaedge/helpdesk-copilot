@@ -56,6 +56,7 @@ import { ProfilePage } from './pages/ProfilePage';
 import { SignupPage } from './pages/SignupPage';
 import { TicketDetailPage } from './pages/TicketDetailPage';
 import { TicketsPage } from './pages/TicketsPage';
+import { KnowledgeBasePage } from './pages/KnowledgeBasePage';
 
 export default function App() {
   return (
@@ -76,9 +77,10 @@ export default function App() {
           <Route path="/tickets/closed" element={<TicketsPage status="closed" />} />
           <Route path="/tickets/:id" element={<TicketDetailPage />} />
 
-          <Route path="/knowledge-base" element={<RoleRoute allow={['agent', 'admin']}><ComingSoonPage title="Knowledge Base" /></RoleRoute>} />
+          {/* <Route path="/knowledge-base" element={<RoleRoute allow={['agent', 'admin']}><ComingSoonPage title="Knowledge Base" /></RoleRoute>} /> */}
           <Route path="/analytics" element={<RoleRoute allow={['admin']}><ComingSoonPage title="Analytics" /></RoleRoute>} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/knowledge-base" element={<RoleRoute allow={['agent', 'admin']}><KnowledgeBasePage /></RoleRoute>} />
 
           <Route path="*" element={<NotFoundPage />} />
         </Route>

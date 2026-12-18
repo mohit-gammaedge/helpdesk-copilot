@@ -6,13 +6,29 @@ import { formatDate, labelize } from '../lib/format';
 import type { TicketFilters } from '../types';
 import { Badge } from './ui/Badge';
 
+import { Sparkles } from 'lucide-react';
+import { useEffect } from 'react';
+import { useAppSelector } from '../store/hooks';
+
 const COLS = 5;
 
 function Rows({ filters, cursor, isLast, onMore }: {
   filters: TicketFilters; cursor?: string; isLast: boolean; onMore: (c: string) => void;
 }) {
-  const navigate = useNavigate();
-  const { data, isLoading, isError, refetch } = useListTicketsQuery({ ...filters, cursor, limit: 10 });
+  // const navigate = useNavigate();
+  // const { data, isLoading, isError, refetch } = useListTicketsQuery({ ...filters, cursor, limit: 10 });
+
+    const navigate = useNavigate();
+  const isStaff = useAppSelector((s) => s.auth.user?.role !== 'customer');
+  const [poll, setPoll] = useState(0);
+  const { data, isLoading, isError, refetch } = useListTicketsQuery(
+    { ...filters, cursor, limit: 10 },
+    { pollingInterval: poll, skipPollingIfUnfocused: true },
+  );
+
+  // Agent ko kisi ticket ka triage pending dikhe toh list apne aap refresh ho
+  const anyPending = data?.items.some((i) => i.triageStatus === 'pending') ?? false;
+  useEffect(() => setPoll(anyPending && isStaff ? 5000 : 0), [anyPending, isStaff]);
 
   if (isLoading) {
     return (
@@ -47,17 +63,31 @@ function Rows({ filters, cursor, isLast, onMore }: {
         <tr
           key={t.id}
           onClick={() => navigate(`/tickets/${t.id}`)}
-          className="cursor-pointer border-b border-gray-100 transition-colors hover:bg-gray-50"
+          className="cursor-pointer border-b border-gray-100 transition-colors hover:bg-gray-50 wrap-anywhere"
         >
           <td className="px-5 py-4">
-            <Link to={`/tickets/${t.id}`} onClick={(e) => e.stopPropagation()} className="font-medium text-gray-900 hover:text-brand-600 break-words">
+            <Link to={`/tickets/${t.id}`} onClick={(e) => e.stopPropagation()} className="font-medium text-gray-900 hover:text-brand-600 break-words wrap-anywhere">
               {t.subject}
             </Link>
             <p className="mt-0.5 text-xs text-gray-500">#{t.id.slice(0, 8)} · {t.customer.name || t.customer.email}</p>
           </td>
           <td className="px-5 py-4"><Badge value={t.status} /></td>
           <td className="px-5 py-4"><Badge value={t.priority} /></td>
-          <td className="px-5 py-4 text-gray-600">{t.category ? labelize(t.category) : '—'}</td>
+          {/* <td className="px-5 py-4 text-gray-600">{t.category ? labelize(t.category) : '—'}</td> */}
+                    <td className="px-5 py-4 text-gray-600">
+            {isStaff && t.triageStatus === 'pending' ? (
+              <span className="inline-flex items-center gap-1 text-xs text-violet-600">
+                <Sparkles size={12} className="animate-pulse" /> Analysing…
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5">
+                {t.category ? labelize(t.category) : '—'}
+                {isStaff && t.aiCategory && t.category === t.aiCategory && (
+                  <Sparkles size={12} className="text-violet-500" aria-label="AI-generated" />
+                )}
+              </span>
+            )}
+          </td>
           <td className="whitespace-nowrap px-5 py-4 text-gray-600">{formatDate(t.createdAt)}</td>
         </tr>
       ))}

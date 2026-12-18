@@ -8,7 +8,7 @@ import {
 // import type { RootState } from '../store';
 import type { RootState } from '../store';
 import { logout, setTokens } from '../store/authSlice';
-import type { AuthResponse, Message, Tokens, TicketDetail,TicketStats, TicketFilters, TicketSummary } from '../types';
+import type { AuthResponse, Message, Tokens, TicketDetail,TicketStats, TicketFilters, TicketSummary ,KbArticleDetail, KbArticleInput, KbArticleSummary} from '../types';
 
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: '/api/v1',
@@ -48,7 +48,7 @@ type ListResponse = { items: TicketSummary[]; nextCursor: string | null };
 export const ticketsApi = createApi({
   reducerPath: 'api',
   baseQuery,
-  tagTypes: ['Ticket'],
+  tagTypes: ['Ticket','Kb'],
   endpoints: (b) => ({
     login: b.mutation<AuthResponse, { email: string; password: string }>({
       query: (body) => ({ url: '/auth/login', method: 'POST', body }),
@@ -83,13 +83,57 @@ export const ticketsApi = createApi({
       query: (body) => ({ url: '/tickets', method: 'POST', body }),
       invalidatesTags: [{ type: 'Ticket', id: 'LIST' }],
     }),
-    updateTicket: b.mutation<TicketSummary, { id: string; status?: string; priority?: string }>({
+    // updateTicket: b.mutation<TicketSummary, { id: string; status?: string; priority?: string }>({
+    //   query: ({ id, ...body }) => ({ url: `/tickets/${id}`, method: 'PATCH', body }),
+    //   invalidatesTags: (_r, _e, { id }) => [
+    //     { type: 'Ticket', id },
+    //     { type: 'Ticket', id: 'LIST' },
+    //   ],
+    // }),
+      updateTicket: b.mutation<TicketSummary, { id: string; status?: string; priority?: string; category?: string | null }>({
       query: ({ id, ...body }) => ({ url: `/tickets/${id}`, method: 'PATCH', body }),
       invalidatesTags: (_r, _e, { id }) => [
         { type: 'Ticket', id },
         { type: 'Ticket', id: 'LIST' },
       ],
     }),
+
+      retriageTicket: b.mutation<{ id: string; triageStatus: string }, string>({
+      query: (id) => ({ url: `/tickets/${id}/retriage`, method: 'POST' }),
+      invalidatesTags: (_r, _e, id) => [
+        { type: 'Ticket', id },
+        { type: 'Ticket', id: 'LIST' },
+      ],
+    }),
+
+      listKbArticles: b.query<KbArticleSummary[], void>({
+      query: () => '/kb/articles',
+      providesTags: (res) => [
+        { type: 'Kb', id: 'LIST' },
+        ...(res?.map((a) => ({ type: 'Kb' as const, id: a.id })) ?? []),
+      ],
+    }),
+    getKbArticle: b.query<KbArticleDetail, string>({
+      query: (id) => `/kb/articles/${id}`,
+      providesTags: (_r, _e, id) => [{ type: 'Kb', id }],
+    }),
+    createKbArticle: b.mutation<KbArticleSummary, KbArticleInput>({
+      query: (body) => ({ url: '/kb/articles', method: 'POST', body }),
+      invalidatesTags: [{ type: 'Kb', id: 'LIST' }],
+    }),
+    updateKbArticle: b.mutation<KbArticleSummary, KbArticleInput & { id: string }>({
+      query: ({ id, ...body }) => ({ url: `/kb/articles/${id}`, method: 'PUT', body }),
+      invalidatesTags: (_r, _e, { id }) => [{ type: 'Kb', id }, { type: 'Kb', id: 'LIST' }],
+    }),
+    deleteKbArticle: b.mutation<void, string>({
+      query: (id) => ({ url: `/kb/articles/${id}`, method: 'DELETE' }),
+      invalidatesTags: (_r, _e, id) => [{ type: 'Kb', id }, { type: 'Kb', id: 'LIST' }],
+    }),
+    reembedKbArticle: b.mutation<KbArticleSummary, string>({
+      query: (id) => ({ url: `/kb/articles/${id}/reembed`, method: 'POST' }),
+      invalidatesTags: (_r, _e, id) => [{ type: 'Kb', id }, { type: 'Kb', id: 'LIST' }],
+    }),
+
     addMessage: b.mutation<Message, { ticketId: string; body: string }>({
       query: ({ ticketId, body }) => ({ url: `/tickets/${ticketId}/messages`, method: 'POST', body: { body } }),
       invalidatesTags: (_r, _e, { ticketId }) => [{ type: 'Ticket', id: ticketId }],
@@ -105,5 +149,12 @@ export const {
   useCreateTicketMutation,
   useUpdateTicketMutation,
   useAddMessageMutation,
-  useTicketStatsQuery
+  useTicketStatsQuery,
+  useRetriageTicketMutation,
+  useListKbArticlesQuery,
+  useGetKbArticleQuery,
+  useCreateKbArticleMutation,
+  useUpdateKbArticleMutation,
+  useDeleteKbArticleMutation,
+  useReembedKbArticleMutation,
 } = ticketsApi;

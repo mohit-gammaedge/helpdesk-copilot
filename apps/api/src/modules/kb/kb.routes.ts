@@ -1,11 +1,18 @@
 import { Router } from 'express';
-import { KbArticleInputSchema } from '@helpdesk/shared';
+import { KbArticleInputSchema,KbSearchQuerySchema } from '@helpdesk/shared';
 import { authenticate, requireRole } from '../../middlewares/auth.js';
 import { validateBody } from '../../middlewares/validate.js';
 import * as kb from './kb.service.js';
+import { searchKb } from './kb.search.js';
 
 export const kbRouter = Router();
 kbRouter.use(authenticate);
+
+kbRouter.get('/search', requireRole('agent', 'admin'), async (req, res) => {
+  // Express 5 mein req.query read-only hai, isliye yahin parse karte hain
+  const { q, limit } = KbSearchQuerySchema.parse(req.query);
+  res.json(await searchKb(q, limit));
+});
 
 // Padhna: agent + admin. Likhna: sirf admin
 kbRouter.get('/articles', requireRole('agent', 'admin'), async (_req, res) => {

@@ -1,13 +1,22 @@
 import { randomUUID } from 'node:crypto';
 import { chunkText, type LlmClient } from '@helpdesk/ai';
 import type { PrismaClient } from '../generated/prisma/client.js';
+import { cacheKeys } from '@helpdesk/shared';
+import type { Redis } from 'ioredis';
 
 export const EMBED_VERSION = 'embed-v1';
 const BATCH_SIZE = 16;
 const toVector = (v: number[]) => `[${v.join(',')}]`; // pgvector ka text format
 
+// export type EmbedDeps = {
+//   db: Pick<PrismaClient, 'kbArticle' | 'aiRun' | '$transaction'>;
+//   llm: LlmClient;
+//   model: string;
+// };
+
 export type EmbedDeps = {
   db: Pick<PrismaClient, 'kbArticle' | 'aiRun' | '$transaction'>;
+  redis: Pick<Redis, 'incr'>;
   llm: LlmClient;
   model: string;
 };
@@ -26,7 +35,8 @@ async function logRun(
 }
 
 export async function processEmbed(articleId: string, deps: EmbedDeps) {
-  const { db, llm, model } = deps;
+  // const { db, llm, model } = deps;
+  const { db, redis, llm, model } = deps;
 
   const article = await db.kbArticle.findUnique({
     where: { id: articleId },

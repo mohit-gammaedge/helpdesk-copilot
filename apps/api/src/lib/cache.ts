@@ -41,3 +41,21 @@ export async function cacheDel(key: string) {
 
 // export const ticketKey = (id: string) => `ticket:${id}`;
 export const ticketKey = cacheKeys.ticket;
+
+
+// KB badalte hi version badhta hai: purani search cache keys apne aap miss ho jaati hain
+export async function kbVersion(): Promise<string> {
+  try {
+    return (await withTimeout(redis.get(cacheKeys.kbVersion))) ?? '0';
+  } catch {
+    return '0';
+  }
+}
+
+export async function bumpKbVersion() {
+  try {
+    await withTimeout(redis.incr(cacheKeys.kbVersion));
+  } catch {
+    /* cache TTL se expire ho jayega */
+  }
+}

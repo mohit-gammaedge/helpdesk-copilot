@@ -106,8 +106,13 @@ export const TRIAGE_JOB_OPTIONS = {
 } as const;
 
 // API ke ticket cache ki key: worker ko bhi yahi delete karni hai
+// export const cacheKeys = {
+//   ticket: (id: string) => `ticket:${id}`,
+// };
 export const cacheKeys = {
   ticket: (id: string) => `ticket:${id}`,
+  kbVersion: 'kb:version',
+  kbSearch: (version: string, hash: string) => `kbsearch:${version}:${hash}`,
 };
 
 export function redisConnectionFromUrl(url: string) {
@@ -131,3 +136,19 @@ export const EmbedJobSchema = z.object({ articleId: z.string().min(1) });
 export type EmbedJob = z.infer<typeof EmbedJobSchema>;
 
 export const EMBED_JOB_OPTIONS = { ...TRIAGE_JOB_OPTIONS } as const; // 3 attempts, 5s/10s backoff
+
+
+export const KbSearchQuerySchema = z.object({
+  q: z.string().trim().min(2).max(300),
+  limit: z.coerce.number().int().min(1).max(10).default(5),
+});
+export type KbSearchQuery = z.infer<typeof KbSearchQuerySchema>;
+
+export type KbSearchHit = {
+  articleId: string;
+  title: string;
+  chunkIndex: number;
+  content: string;
+  similarity: number;
+};
+export type KbSearchResult = { query: string; results: KbSearchHit[]; cache: 'hit' | 'miss' };
